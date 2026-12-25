@@ -1,0 +1,21 @@
+services:
+  - type: worker
+    name: crypto-prices-bot
+    env: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: python main.py
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.0"
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_CHANNELS
+        sync: false
+      - key: COINS
+        value: bitcoin,ethereum,solana
+      - key: ALERT_PERCENT
+        value: "5"
+      - key: SNAPSHOT_MINUTES
+        value: "60"
+      - key: CHECK_INTERVAL
+        value: "120"
