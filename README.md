@@ -1,70 +1,60 @@
 # crypto-prices-bot
 
-Telegram bot for **crypto prices**:
+Telegram crypto price bot with two modes:
 
-- Alerts when a coin moves ±X% in 24h  
-- Optional periodic price snapshot  
-- **Free** data via [CoinGecko](https://www.coingecko.com) (no API key)  
-- Runs on **Railway, Render, VPS, or local** — no host lock-in  
+| Mode | Source | Speed | API key |
+|------|--------|-------|---------|
+| `coingecko` | CoinGecko REST poll | ~1–2 min | None |
+| **`binance`** | Binance **WebSocket** | Live ticks | None |
 
-## Example alerts
-
-```text
-🟢 Bitcoin UP
-Price: 97,250.00 USD
-24h: +6.12%
-Threshold: ±5%
-```
+## Binance live mode (fast)
 
 ```text
-🔴 Ethereum DOWN
-Price: 3,210.50 USD
-24h: -5.40%
+MODE=binance
+COINS=BTC,ETH,SOL
+BINANCE_QUOTE=USDT
+TICK_ALERT_PERCENT=1.0
+ALERT_PERCENT=5
+ALERT_COOLDOWN=60
+SNAPSHOT_MINUTES=15
 ```
 
-## Env vars
+- Streams `miniTicker` over public WebSocket (no Binance account).
+- Alerts when price moves **±TICK_ALERT_PERCENT** from the last-alert baseline, or **±ALERT_PERCENT** on 24h.
+- `ALERT_COOLDOWN` stops Telegram spam (default 60s per symbol).
+- Optional snapshot every N minutes.
 
-| Variable | Required | Default | Description |
-|----------|----------|---------|-------------|
-| `TELEGRAM_BOT_TOKEN` | yes | | BotFather token |
-| `TELEGRAM_CHANNELS` | yes | | `@channel` or chat id |
-| `COINS` | no | `bitcoin,ethereum,solana` | CoinGecko ids |
-| `VS_CURRENCY` | no | `usd` | usd, eur, gbp, … |
-| `ALERT_PERCENT` | no | `5` | Alert if \|24h %\| ≥ this |
-| `SNAPSHOT_MINUTES` | no | `0` | Full list every N min (`0` = off) |
-| `CHECK_INTERVAL` | no | `120` | Seconds between checks |
+## CoinGecko mode (simple)
 
-Coin ids: [api.coingecko.com/api/v3/coins/list](https://api.coingecko.com/api/v3/coins/list)  
-Examples: `bitcoin`, `ethereum`, `solana`, `ripple`, `cardano`, `dogecoin`, `binancecoin`
+```text
+MODE=coingecko
+COINS=bitcoin,ethereum,solana
+CHECK_INTERVAL=120
+ALERT_PERCENT=5
+```
 
 ## Railway
 
-1. New Project → GitHub → `Hod177/crypto-prices-bot`  
-2. Variables: token, channels, coins, thresholds  
-3. Start command: `python main.py`  
-4. Logs: `💰 Crypto Prices Bot`
+1. Deploy `Hod177/crypto-prices-bot`
+2. Set env vars (at least token, channels, `MODE=binance`, `COINS=BTC,ETH,SOL`)
+3. Start: `python main.py`
 
-## Local / VPS / Docker
+## Local
 
 ```bash
 pip install -r requirements.txt
 export TELEGRAM_BOT_TOKEN=...
-export TELEGRAM_CHANNELS=@yourchannel
-export COINS=bitcoin,ethereum,solana
-export ALERT_PERCENT=5
-export SNAPSHOT_MINUTES=60
+export TELEGRAM_CHANNELS=@channel
+export MODE=binance
+export COINS=BTC,ETH,SOL
 python main.py
-```
-
-```bash
-docker build -t crypto-prices-bot .
-docker run -d --env-file .env --name crypto crypto-prices-bot
 ```
 
 ## Notes
 
-- CoinGecko free tier has rate limits; `CHECK_INTERVAL=120` is safe.  
-- Bot must be **admin** of the Telegram channel.  
+- Every **second** Telegram posts are still a bad idea (flood limits). Live **detection** is fast; alerts are rate-limited.
+- For “post every minute”, set `SNAPSHOT_MINUTES=1`.
+- Bot must be admin of the channel.
 
 ## License
 
