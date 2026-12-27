@@ -1,0 +1,11 @@
+services:
+  crypto-prices-bot:
+    build: .
+    container_name: crypto-prices-bot
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      - PYTHONUNBUFFERED=1
+    volumes:
+      - ./data:/data
